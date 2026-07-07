@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="es">
+<!--
+============================================================================
+  © 2026 Ana Alvarado — Todos los derechos reservados.
+  Educadora Tech & Desarrolladora Full Stack.
+  Material de autoría exclusiva. Prohibida su reproducción, redistribución,
+  modificación o uso fuera del contexto de clase sin autorización escrita.
+============================================================================
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Ana Alvarado">
+<meta name="copyright" content="© 2026 Ana Alvarado — Todos los derechos reservados">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Clase 4 · SQL Avanzado para el Análisis de Negocio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --dev-principal:#5418CC;
+    --dev-vibrante:#6018F0;
+    --dev-oscuro:#3C1884;
+    --acento:#8B5CF6;
+    --acento-claro:#A78BFA;
+    --bg:#0B0713;
+    --bg-2:#120B1F;
+    --panel:#170F26;
+    --panel-2:#1E1430;
+    --borde:#2A1E42;
+    --borde-2:#3A2A5C;
+    --texto:#EDE9F5;
+    --texto-mute:#A99FC4;
+    --texto-dim:#7A6E99;
+    --ok:#34D399;
+    --warn:#FBBF24;
+    --danger:#FB7185;
+    --code-bg:#0D0818;
+    --sidebar-w:290px;
+    --content-max:960px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html{scroll-behavior:smooth}
+
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--texto);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    user-select:none;
+    overflow-x:hidden;
+  }
+
+  /* Fondo ambiental */
+  body::before{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(680px circle at 78% -8%, rgba(96,24,240,.18), transparent 60%),
+      radial-gradient(560px circle at 4% 108%, rgba(84,24,204,.14), transparent 55%);
+  }
+
+  code,pre,.mono{font-family:'JetBrains Mono',monospace}
+
+  /* ===== LAYOUT ===== */
+  .shell{display:flex;position:relative;z-index:1;min-height:100vh}
+
+  /* ===== SIDEBAR ===== */
+  .sidebar{
+    width:var(--sidebar-w);
+    flex:0 0 var(--sidebar-w);
+    background:linear-gradient(180deg,var(--bg-2),var(--bg));
+    border-right:1px solid var(--borde);
+    position:fixed; top:0; left:0; bottom:0;
+    display:flex; flex-direction:column;
+    z-index:40;
+  }
+
+  .brand{
+    padding:22px 22px 16px;
+    border-bottom:1px solid var(--borde);
+  }
+  .brand-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--acento-claro); font-weight:700;
+  }
+  .brand-title{
+    font-size:17px; font-weight:800; margin-top:8px; line-height:1.25;
+    background:linear-gradient(90deg,#fff,var(--acento-claro));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .brand-sub{
+    font-size:11px; color:var(--texto-dim); margin-top:6px;
+    font-family:'JetBrains Mono',monospace; letter-spacing:.03em;
+  }
+
+  .nav{
+    flex:1; overflow-y:auto; padding:14px 12px 8px;
+    scrollbar-width:thin; scrollbar-color:var(--borde-2) transparent;
+  }
+  .nav::-webkit-scrollbar{width:6px}
+  .nav::-webkit-scrollbar-thumb{background:var(--borde-2);border-radius:3px}
+
+  .nav-label{
+    font-size:9.5px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--texto-dim); font-weight:700; padding:12px 12px 6px;
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .nav-item{
+    display:flex; align-items:center; gap:11px;
+    padding:9px 12px; border-radius:9px; cursor:pointer;
+    color:var(--texto-mute); font-size:13.5px; font-weight:500;
+    transition:all .16s ease; border:1px solid transparent;
+    position:relative;
+  }
+  .nav-item:hover{background:var(--panel);color:var(--texto)}
+  .nav-item.active{
+    background:linear-gradient(90deg,rgba(96,24,240,.22),rgba(96,24,240,.05));
+    color:#fff; border-color:var(--borde-2);
+  }
+  .nav-item.active::before{
+    content:''; position:absolute; left:0; top:50%; transform:translateY(-50%);
+    width:3px; height:60%; border-radius:3px;
+    background:linear-gradient(180deg,var(--acento-claro),var(--dev-vibrante));
+  }
+  .nav-ico{
+    width:26px; height:26px; flex:0 0 26px;
+    display:grid; place-items:center; font-size:14px;
+    background:var(--panel-2); border-radius:7px; border:1px solid var(--borde);
+  }
+  .nav-item.active .nav-ico{background:var(--dev-oscuro);border-color:var(--dev-vibrante)}
+  .nav-txt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .sidebar-foot{
+    padding:12px 16px; border-top:1px solid var(--borde);
+    font-size:10px; color:var(--texto-dim);
+    font-family:'JetBrains Mono',monospace; line-height:1.5;
+  }
+  .sidebar-foot a{color:var(--acento-claro);text-decoration:none}
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap{
+    position:fixed; top:0; left:var(--sidebar-w); right:0; height:3px;
+    background:var(--borde); z-index:50;
+  }
+  .progress-bar{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,var(--dev-vibrante),var(--acento-claro));
+    transition:width .25s ease;
+  }
+
+  /* ===== CONTENT ===== */
+  .main{
+    margin-left:var(--sidebar-w);
+    flex:1; padding:44px 40px 90px;
+    display:flex; justify-content:center;
+  }
+  .content{width:100%; max-width:var(--content-max)}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      linear-gradient(135deg,rgba(96,24,240,.16),rgba(84,24,204,.04)),
+      var(--panel);
+    border:1px solid var(--borde-2);
+    border-radius:20px; padding:38px 36px;
+    margin-bottom:30px; position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:'SELECT * FROM negocio;';
+    position:absolute; right:-10px; bottom:-14px;
+    font-family:'JetBrains Mono',monospace; font-size:62px; font-weight:700;
+    color:rgba(139,92,246,.05); white-space:nowrap; pointer-events:none;
+  }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    letter-spacing:.15em; text-transform:uppercase; color:var(--acento-claro);
+    background:rgba(139,92,246,.12); border:1px solid var(--borde-2);
+    padding:6px 12px; border-radius:100px; margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:34px; font-weight:800; line-height:1.15; letter-spacing:-.02em;
+    margin-bottom:14px; position:relative; z-index:1;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(90deg,var(--acento-claro),var(--dev-vibrante));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero-lead{
+    font-size:15.5px; color:var(--texto-mute); max-width:640px;
+    position:relative; z-index:1;
+  }
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:22px;
+    position:relative; z-index:1;
+  }
+  .chip{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500;
+    color:var(--texto-mute); background:var(--bg-2);
+    border:1px solid var(--borde); padding:6px 12px; border-radius:8px;
+  }
+  .chip b{color:var(--acento-claro);font-weight:700}
+
+  /* ===== SECTIONS ===== */
+  .section{display:none; animation:fade .4s ease}
+  .section.visible{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  .sec-head{
+    display:flex; align-items:center; gap:16px; margin-bottom:8px;
+  }
+  .sec-num{
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700;
+    color:var(--dev-vibrante); background:var(--panel-2);
+    border:1px solid var(--borde-2); border-radius:8px;
+    padding:6px 10px; flex:0 0 auto;
+  }
+  .sec-head h2{font-size:25px;font-weight:800;letter-spacing:-.015em;line-height:1.2}
+  .sec-tagline{
+    color:var(--texto-mute); font-size:14.5px; margin:4px 0 26px 0;
+    padding-left:2px;
+  }
+
+  h3{
+    font-size:17px; font-weight:700; margin:28px 0 12px;
+    letter-spacing:-.01em; display:flex; align-items:center; gap:9px;
+  }
+  h3 .h3-bar{width:4px;height:17px;border-radius:3px;background:var(--dev-vibrante);flex:0 0 auto}
+
+  p{color:var(--texto-mute); margin:12px 0; font-size:14.5px}
+  p strong,li strong{color:var(--texto);font-weight:650}
+  .content code:not(pre code){
+    background:var(--panel-2); color:var(--acento-claro);
+    padding:2px 7px; border-radius:5px; font-size:12.5px;
+    border:1px solid var(--borde); font-weight:500;
+  }
+
+  /* ===== CARDS: definición técnica + vida real ===== */
+  .def-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+  @media(max-width:720px){.def-grid{grid-template-columns:1fr}}
+
+  .def-card{
+    background:var(--panel); border:1px solid var(--borde);
+    border-radius:14px; padding:18px 20px; position:relative;
+  }
+  .def-card.tech{border-left:3px solid var(--dev-vibrante)}
+  .def-card.life{border-left:3px solid var(--acento-claro)}
+  .def-tag{
+    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:9px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .def-card.tech .def-tag{color:var(--dev-vibrante)}
+  .def-card.life .def-tag{color:var(--acento-claro)}
+  .def-card p{margin:0;color:var(--texto);font-size:14px}
+  .def-card p em{color:var(--texto-mute);font-style:italic}
+
+  /* ===== BLOQUE DE CÓDIGO ===== */
+  .code-intro{
+    background:var(--panel); border:1px solid var(--borde);
+    border-left:3px solid var(--acento); border-radius:10px;
+    padding:13px 16px; margin:16px 0 0; font-size:13.5px; color:var(--texto-mute);
+  }
+  .code-intro b{color:var(--texto)}
+
+  .filehint{
+    display:flex; align-items:center; gap:9px;
+    font-family:'JetBrains Mono',monospace; font-size:12px;
+    color:var(--acento-claro); background:rgba(139,92,246,.08);
+    border:1px dashed var(--borde-2); border-radius:8px;
+    padding:9px 13px; margin:14px 0 0;
+  }
+
+  .code-block{
+    background:var(--code-bg); border:1px solid var(--borde-2);
+    border-radius:12px; margin:12px 0 4px; overflow:hidden;
+    position:relative;
+  }
+  .code-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 14px; background:var(--bg-2); border-bottom:1px solid var(--borde);
+  }
+  .code-dots{display:flex;gap:6px}
+  .code-dots span{width:11px;height:11px;border-radius:50%}
+  .code-dots span:nth-child(1){background:#FB7185}
+  .code-dots span:nth-child(2){background:#FBBF24}
+  .code-dots span:nth-child(3){background:#34D399}
+  .code-lang{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--texto-dim);
+  }
+  .copy-btn{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600;
+    color:var(--acento-claro); background:var(--panel-2);
+    border:1px solid var(--borde-2); border-radius:7px;
+    padding:5px 11px; cursor:pointer; transition:all .15s ease;
+  }
+  .copy-btn:hover{background:var(--dev-oscuro);color:#fff}
+  .copy-btn.done{color:var(--ok);border-color:var(--ok)}
+  .code-block pre{
+    padding:16px 18px; overflow-x:auto; user-select:text;
+    scrollbar-width:thin; scrollbar-color:var(--borde-2) transparent;
+  }
+  .code-block pre::-webkit-scrollbar{height:8px}
+  .code-block pre::-webkit-scrollbar-thumb{background:var(--borde-2);border-radius:4px}
+  .code-block code{
+    font-family:'JetBrains Mono',monospace; font-size:12.8px; line-height:1.7;
+    color:#D6CFEA; user-select:text;
+  }
+  .tok-kw{color:#C084FC;font-weight:500}
+  .tok-str{color:#86EFAC}
+  .tok-num{color:#FCA5A5}
+  .tok-com{color:#6B5D8A;font-style:italic}
+  .tok-fn{color:#93C5FD}
+
+  /* salida de consola */
+  .output{
+    background:#080510; border:1px solid var(--borde);
+    border-radius:10px; margin:8px 0 4px; overflow:hidden;
+  }
+  .output-bar{
+    font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--ok);
+    padding:8px 14px; border-bottom:1px solid var(--borde);
+    display:flex; align-items:center; gap:7px;
+  }
+  .output pre{padding:14px 16px;overflow-x:auto;user-select:text}
+  .output code{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.65;
+    color:#8EE6B8; user-select:text;
+  }
+
+  /* ===== CALLOUTS ===== */
+  .callout{
+    border-radius:12px; padding:16px 18px; margin:18px 0;
+    border:1px solid var(--borde); background:var(--panel);
+    display:flex; gap:13px; align-items:flex-start; font-size:14px;
+  }
+  .callout .ico{font-size:19px;flex:0 0 auto;line-height:1.4}
+  .callout p{margin:0;color:var(--texto-mute)}
+  .callout.tip{border-left:3px solid var(--acento-claro);background:rgba(139,92,246,.06)}
+  .callout.link{border-left:3px solid var(--dev-vibrante);background:rgba(96,24,240,.06)}
+  .callout.warn{border-left:3px solid var(--warn);background:rgba(251,191,36,.05)}
+
+  /* ===== PREGUNTA DE REFLEXIÓN ===== */
+  .reflect{
+    background:linear-gradient(135deg,rgba(96,24,240,.1),var(--panel));
+    border:1px solid var(--borde-2); border-radius:14px;
+    padding:20px 22px; margin:22px 0;
+  }
+  .reflect-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--acento-claro);
+    margin-bottom:11px;
+  }
+  .reflect-q{font-size:15.5px;font-weight:600;color:var(--texto);margin:0 0 14px}
+  .reveal-btn{
+    font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:600;
+    color:var(--acento-claro); background:var(--panel-2);
+    border:1px solid var(--borde-2); border-radius:8px;
+    padding:8px 15px; cursor:pointer; transition:all .16s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .reveal-btn:hover{background:var(--dev-oscuro);color:#fff}
+  .reveal-btn .arrow{transition:transform .2s ease}
+  .reveal-btn.open .arrow{transform:rotate(90deg)}
+  .reveal-body{
+    max-height:0; overflow:hidden; transition:max-height .35s ease;
+  }
+  .reveal-inner{
+    padding:15px 17px; margin-top:13px;
+    background:var(--bg-2); border:1px solid var(--borde);
+    border-left:3px solid var(--ok); border-radius:10px;
+    font-size:14px; color:var(--texto);
+  }
+  .reveal-inner p{margin:0;color:var(--texto)}
+
+  /* ===== TABLE ===== */
+  .tbl-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--borde);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:440px}
+  thead th{
+    background:var(--panel-2); color:var(--acento-claro);
+    font-weight:700; text-align:left; padding:12px 15px;
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    letter-spacing:.06em; text-transform:uppercase;
+    border-bottom:1px solid var(--borde-2);
+  }
+  tbody td{padding:11px 15px;border-bottom:1px solid var(--borde);color:var(--texto-mute)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover td{background:rgba(139,92,246,.04)}
+  tbody td strong{color:var(--texto)}
+  tbody code{background:var(--panel-2)!important;font-size:11.5px!important}
+
+  /* ===== KENNEDY highlight (la joya) ===== */
+  .kennedy{
+    background:linear-gradient(135deg,rgba(251,113,133,.12),var(--panel));
+    border:1px solid rgba(251,113,133,.35); border-left:4px solid var(--danger);
+    border-radius:14px; padding:20px 22px; margin:22px 0;
+  }
+  .kennedy .k-tag{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:var(--danger);
+    display:flex; align-items:center; gap:8px; margin-bottom:10px;
+  }
+  .kennedy p{color:var(--texto);margin:6px 0 0}
+  .kennedy .k-data{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    color:var(--danger); font-weight:700;
+  }
+
+  /* aviso legal */
+  .legal{
+    background:var(--panel); border:1px solid var(--borde);
+    border-left:4px solid var(--acento); border-radius:12px;
+    padding:16px 20px; margin:0 0 30px;
+  }
+  .legal-title{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    letter-spacing:.16em; color:var(--acento-claro); margin-bottom:8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .legal p{font-size:12.5px;color:var(--texto-dim);margin:0}
+  .legal p strong{color:var(--texto-mute)}
+
+  /* ===== FOOTER ===== */
+  .foot{
+    margin-top:50px; padding-top:22px; border-top:1px solid var(--borde);
+    font-size:11.5px; color:var(--texto-dim); text-align:center; line-height:1.7;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .foot a{color:var(--acento-claro);text-decoration:none}
+
+  /* nav entre secciones */
+  .sec-nav{
+    display:flex; justify-content:space-between; gap:12px; margin-top:36px;
+  }
+  .sec-nav button{
+    font-family:'Inter',sans-serif; font-size:13.5px; font-weight:600;
+    color:var(--texto-mute); background:var(--panel);
+    border:1px solid var(--borde-2); border-radius:10px;
+    padding:11px 18px; cursor:pointer; transition:all .16s ease;
+    display:flex; align-items:center; gap:8px;
+  }
+  .sec-nav button:hover:not(:disabled){background:var(--dev-oscuro);color:#fff;border-color:var(--dev-vibrante)}
+  .sec-nav button:disabled{opacity:.3;cursor:not-allowed}
+
+  /* marca de agua */
+  .watermark{
+    position:fixed; bottom:12px; right:16px; z-index:30;
+    font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--texto-dim); opacity:.4; pointer-events:none;
+    user-select:none;
+  }
+
+  /* botón presentación */
+  .present-hint{
+    position:fixed; bottom:16px; left:calc(var(--sidebar-w) + 24px); z-index:30;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--texto-dim);
+    background:var(--panel); border:1px solid var(--borde);
+    padding:7px 13px; border-radius:8px; opacity:.75;
+  }
+  .present-hint b{color:var(--acento-claro)}
+  .present-hint kbd{
+    background:var(--panel-2); border:1px solid var(--borde-2);
+    border-radius:4px; padding:1px 6px; font-size:10px; color:var(--texto);
+  }
+
+  /* ===== MODO PRESENTACIÓN ===== */
+  body.presenting .sidebar{transform:translateX(-100%);transition:transform .3s ease}
+  body.presenting .main{margin-left:0;padding:54px 40px 80px}
+  body.presenting .progress-wrap{left:0}
+  body.presenting .present-hint{left:24px}
+  body.presenting .content{max-width:1080px}
+  body.presenting .hero h1{font-size:40px}
+  body.presenting .sec-head h2{font-size:30px}
+  body.presenting .present-badge{display:flex}
+
+  .present-badge{
+    display:none; position:fixed; top:16px; right:20px; z-index:60;
+    align-items:center; gap:10px;
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    color:var(--acento-claro); background:var(--panel);
+    border:1px solid var(--borde-2); padding:7px 14px; border-radius:100px;
+  }
+  .present-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--dev-vibrante);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* mobile */
+  .menu-toggle{
+    display:none; position:fixed; top:14px; left:14px; z-index:70;
+    width:44px; height:44px; border-radius:11px;
+    background:var(--panel); border:1px solid var(--borde-2);
+    color:var(--texto); font-size:20px; cursor:pointer;
+    place-items:center;
+  }
+
+  @media(max-width:900px){
+    .menu-toggle{display:grid}
+    .sidebar{transform:translateX(-100%);transition:transform .28s ease}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0;padding:70px 18px 90px}
+    .progress-wrap{left:0}
+    .present-hint,.watermark{display:none}
+    .hero{padding:28px 22px}
+    .hero h1{font-size:26px}
+    .hero::after{display:none}
+    .sec-head h2{font-size:21px}
+    .def-grid{grid-template-columns:1fr}
+  }
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Menú">☰</button>
+
+<div class="present-badge"><span class="dot"></span>MODO PRESENTACIÓN · ← → para navegar · Esc para salir</div>
+
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-tag">Máster IA &amp; Data Science</div>
+      <div class="brand-title">SQL Avanzado para el Análisis de Negocio</div>
+      <div class="brand-sub">Módulo 2 · Unidad 1 · Clase 4</div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-label">Recorrido</div>
+      <!-- items generados por JS -->
+    </nav>
+    <div class="sidebar-foot">
+      © 2026 Ana Alvarado<br>
+      Educadora Tech &amp; Full Stack<br>
+      <a href="https://linkedin.com/in/ana-alvarado-instructora-full-stack" target="_blank" rel="noopener">LinkedIn ↗</a>
+    </div>
+  </aside>
+
+  <!-- CONTENIDO -->
+  <main class="main">
+    <div class="content" id="content">
+
+      <!-- ===== SECCIÓN 0: INTRO ===== -->
+      <section class="section visible" data-sec="intro">
+        <div class="hero">
+          <div class="hero-eyebrow">◆ Dev Senior · Ingeniería de Datos</div>
+          <h1>Cuando el jefe pregunta y el <span class="accent">SQL básico no alcanza</span></h1>
+          <p class="hero-lead">Hasta ahora contamos y filtramos datos. Hoy aprendemos a <em>interrogarlos</em>: agregaciones complejas, window functions y vistas. Todo sobre un caso real — HealthCheck Colombia — y cada herramienta nace de una pregunta de negocio que hoy no sabes responder.</p>
+          <div class="hero-meta">
+            <span class="chip">Caso: <b>HealthCheck Colombia</b></span>
+            <span class="chip">Motor: <b>SQLite + SQLAlchemy 2.0</b></span>
+            <span class="chip">Nivel: <b>Intermedio</b></span>
+          </div>
+        </div>
+
+        <div class="legal">
+          <div class="legal-title">© AVISO DE DERECHOS DE AUTOR</div>
+          <p>Este material es de <strong>autoría exclusiva de Ana Alvarado</strong> y su acceso está limitado a las y los estudiantes de esta cohorte. Queda <strong>prohibida su reproducción, redistribución o uso fuera de clase</strong> sin autorización escrita de la autora.</p>
+        </div>
+
+        <h3><span class="h3-bar"></span>El camino de la unidad: hoy se cierra el círculo</h3>
+        <p>Las clases pasadas construimos la <strong>fábrica de datos</strong>. Hoy la usamos para <strong>decidir</strong>.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Clase</th><th>Qué hicimos</th><th>En una frase</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Clase 1</strong></td><td>Pipeline ETL</td><td>Traer datos y limpiarlos</td></tr>
+              <tr><td><strong>Clase 2</strong></td><td>Persistencia (SQLAlchemy + Mongo)</td><td>Guardarlos para que duren</td></tr>
+              <tr><td><strong>Clase 3</strong></td><td>Calidad + monitoreo</td><td>Que no entre basura</td></tr>
+              <tr><td><strong>Clase 4 — HOY</strong></td><td><strong>SQL Avanzado para el negocio</strong></td><td>Interrogarlos para decidir</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué significa "SQL avanzado"</div>
+            <p>El SQL <strong>básico</strong> (Clase 2) contaba y filtraba: <code>COUNT</code>, <code>AVG</code>, <code>WHERE</code>. Respondía "¿cuántas hay?".</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● El SQL avanzado responde</div>
+            <p>"¿Mi modelo mejora o empeora?", "¿en qué sede falla?", "¿los 3 casos más riesgosos de cada zona?". Preguntas que <em>comparan</em> y <em>agrupan con condiciones</em>.</p>
+          </div>
+        </div>
+
+        <h3><span class="h3-bar"></span>Al terminar vas a poder</h3>
+        <p>Explicar y usar <strong>agregaciones complejas</strong> (<code>AVG(CASE)</code>, <code>GROUP BY</code> + <code>HAVING</code>), <strong>window functions</strong> (<code>LAG</code>, <code>ROW_NUMBER</code>, <code>RANK</code>), crear <strong>vistas</strong> reutilizables, y entender cómo el flujo ETL alimenta un historial que se analiza.</p>
+
+        <div class="sec-nav">
+          <button disabled>← Anterior</button>
+          <button onclick="go(1)">El gancho: 5 preguntas →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 1: GANCHO ===== -->
+      <section class="section" data-sec="gancho">
+        <div class="sec-head"><span class="sec-num">00</span><h2>El gancho: cinco preguntas que hoy no sé responder</h2></div>
+        <p class="sec-tagline">Un cliente nuevo, una directora con dudas, y un SQL que se queda corto.</p>
+
+        <div class="callout link">
+          <span class="ico">🏥</span>
+          <p><strong>El escenario.</strong> Llegó un cliente nuevo: <strong>HealthCheck Colombia</strong>, una red de clínicas con 4 sedes en Bogotá. Su dolor cuesta millones: los pacientes no llegan a las citas. Su equipo de ML entrenó un modelo que predice, para cada cita, si el paciente va a faltar. A nosotros — el equipo de datos — nos contratan para montar el flujo y responderle preguntas a la directora médica.</p>
+        </div>
+
+        <h3><span class="h3-bar"></span>Las cinco preguntas de la directora</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>La directora pregunta</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1</strong></td><td>¿Qué tan bien predice el modelo?</td></tr>
+              <tr><td><strong>2</strong></td><td>¿En qué sede falla más?</td></tr>
+              <tr><td><strong>3</strong></td><td>La versión nueva, ¿mejoró respecto a la anterior en todas las sedes?</td></tr>
+              <tr><td><strong>4</strong></td><td>¿Cuáles son las 3 citas más riesgosas de cada sede, para llamarlas mañana?</td></tr>
+              <tr><td><strong>5</strong></td><td>Quiero ese reporte siempre a la mano, sin pedírselo a nadie.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Con el SQL que aprendiste en la Clase 2 (<code>COUNT</code>, <code>AVG</code>, <code>WHERE</code>), ¿cuáles de esas cinco preguntas puedes responder?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p><strong>Casi ninguna, completa.</strong> "¿Qué tan bien predice?" no es contar filas: es medir aciertos con una condición. "¿Mejoró respecto a la anterior?" compara una versión con otra — dos filas distintas. "Las 3 de cada sede" es un top <strong>por grupo</strong>. El SQL básico se queda corto en las cinco. Hoy aprendes, una por una, la herramienta que cada pregunta necesita.</p>
+          </div></div>
+        </div>
+
+        <div class="callout tip">
+          <span class="ico">🗺️</span>
+          <p><strong>El mapa de hoy.</strong> Cada herramienta nueva nace de una pregunta que hoy no sabes responder. No aprendemos SQL avanzado "porque toca": lo aprendemos porque la directora nos acorraló. Pero antes de responder, necesitamos los datos — y para saber si el modelo mejora <em>con el tiempo</em>, hace falta <strong>historia</strong>.</p>
+        </div>
+
+        <div class="sec-nav">
+          <button onclick="go(0)">← Intro</button>
+          <button onclick="go(2)">La materia prima →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 2: HISTORIAL ===== -->
+      <section class="section" data-sec="historial">
+        <div class="sec-head"><span class="sec-num">01</span><h2>La materia prima: el historial</h2></div>
+        <p class="sec-tagline">Aquí convergen las tres clases de la unidad, en un solo archivo.</p>
+
+        <p>Antes de analizar, necesitamos <strong>datos con historia</strong>. Vamos a hacer que el pipeline de la unidad corra <strong>varias jornadas</strong> y <strong>acumule</strong> las predicciones del modelo. Ese acumulado es el <strong>historial de entrenamiento</strong>.</p>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Nos llega el feed de citas cada noche. Con todo lo aprendido en la unidad, ¿qué le hacemos <em>antes</em> de guardarlo en la base?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>El ciclo completo de la unidad, en orden: <strong>leer el feed</strong> (Clase 1: extracción), <strong>validarlo</strong> (Clase 3: que no entre basura) y <strong>persistirlo</strong> (Clase 2: guardarlo con SQLAlchemy). Nada nuevo todavía — es la unidad entera aplicada a un cliente nuevo.</p>
+          </div></div>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar · la pieza nueva</div>
+          <p class="reflect-q">La directora quiere saber si el modelo mejora con el tiempo. En la Clase 3, el pipeline guardaba con <code>if_exists="replace"</code>. ¿Nos sirve aquí?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p><strong>No sirve.</strong> <code>replace</code> borra la tabla y escribe encima: cada noche pisaría la anterior, y tendríamos solo la última. Para ver evolución necesito <strong>acumular</strong>: <code>if_exists="append"</code> agrega al final sin borrar. <strong>Replace pisa; append acumula.</strong> Esa sola palabra convierte un pipeline diario en un historial.</p>
+          </div></div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Definición técnica</div>
+            <p><strong>Historial de entrenamiento:</strong> el registro acumulado de lo que cada versión del modelo predijo en el tiempo, junto con lo que <strong>realmente ocurrió</strong>. En la industria se llama <em>monitoreo de modelos en producción</em>.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es la <strong>historia clínica del propio modelo</strong>. Un médico no te diagnostica con un examen suelto: mira tu historia, cómo venías, qué cambió. Sin historia, no hay diagnóstico.</p>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <span class="ico">🎯</span>
+          <p><strong>¿Cómo sabemos si el modelo acertó?</strong> La realidad, un día después. La cita era el martes; el miércoles ya se sabe si el paciente asistió. Esa columna — <code>asistio</code> — se guarda al lado de lo que el modelo predijo. Predicción y realidad, lado a lado: de comparar esas dos columnas nace todo el análisis de hoy.</p>
+        </div>
+
+        <h3><span class="h3-bar"></span>El código del pipeline</h3>
+        <div class="code-intro"><b>Qué hace:</b> simula el feed de una noche (en producción lo manda la API de HealthCheck), lo valida con Pandera y lo acumula. Un bucle lo repite 12 noches. El modelo se reentrena en el camino: v1.0 → v1.1 → v2.0.</div>
+        <div class="filehint">🗂️ CREAR: carpeta <code>healthcheck_pipeline/</code> → archivo <code>pipeline_citas.py</code> · se corre una sola vez</div>
+
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · pipeline_citas.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code><span class="tok-kw">import</span> pandas <span class="tok-kw">as</span> pd
+<span class="tok-kw">import</span> numpy <span class="tok-kw">as</span> np
+<span class="tok-kw">from</span> sqlalchemy <span class="tok-kw">import</span> create_engine, text
+<span class="tok-kw">import</span> pandera.pandas <span class="tok-kw">as</span> pa
+<span class="tok-kw">from</span> pandera.pandas <span class="tok-kw">import</span> Column, DataFrameSchema, Check
+
+np.random.seed(<span class="tok-num">42</span>)
+
+SEDES = [<span class="tok-str">"Chapinero"</span>, <span class="tok-str">"Kennedy"</span>, <span class="tok-str">"Suba"</span>, <span class="tok-str">"Engativá"</span>]
+ESPECIALIDADES = [<span class="tok-str">"Medicina General"</span>, <span class="tok-str">"Odontología"</span>, <span class="tok-str">"Pediatría"</span>, <span class="tok-str">"Dermatología"</span>]
+
+<span class="tok-com"># Cuántas de cada 10 citas acierta el modelo, por sede y versión</span>
+ACIERTOS = {
+    <span class="tok-str">"v1.0"</span>: {<span class="tok-str">"Chapinero"</span>: <span class="tok-num">7</span>, <span class="tok-str">"Kennedy"</span>: <span class="tok-num">6</span>, <span class="tok-str">"Suba"</span>: <span class="tok-num">8</span>, <span class="tok-str">"Engativá"</span>: <span class="tok-num">7</span>},
+    <span class="tok-str">"v1.1"</span>: {<span class="tok-str">"Chapinero"</span>: <span class="tok-num">8</span>, <span class="tok-str">"Kennedy"</span>: <span class="tok-num">7</span>, <span class="tok-str">"Suba"</span>: <span class="tok-num">8</span>, <span class="tok-str">"Engativá"</span>: <span class="tok-num">8</span>},
+    <span class="tok-str">"v2.0"</span>: {<span class="tok-str">"Chapinero"</span>: <span class="tok-num">9</span>, <span class="tok-str">"Kennedy"</span>: <span class="tok-num">6</span>, <span class="tok-str">"Suba"</span>: <span class="tok-num">9</span>, <span class="tok-str">"Engativá"</span>: <span class="tok-num">8</span>},
+}
+
+<span class="tok-kw">def</span> <span class="tok-fn">version_de</span>(noche):
+    <span class="tok-kw">if</span> noche &lt;= <span class="tok-num">4</span>: <span class="tok-kw">return</span> <span class="tok-str">"v1.0"</span>
+    <span class="tok-kw">if</span> noche &lt;= <span class="tok-num">8</span>: <span class="tok-kw">return</span> <span class="tok-str">"v1.1"</span>
+    <span class="tok-kw">return</span> <span class="tok-str">"v2.0"</span>
+
+contador = [<span class="tok-num">1000</span>]
+<span class="tok-kw">def</span> <span class="tok-fn">simular_feed</span>(noche):
+    filas = []
+    fecha = (pd.Timestamp(<span class="tok-str">"2026-06-01"</span>) + pd.Timedelta(days=noche-<span class="tok-num">1</span>)).strftime(<span class="tok-str">"%Y-%m-%d"</span>)
+    version = version_de(noche)
+    <span class="tok-kw">for</span> sede <span class="tok-kw">in</span> SEDES:
+        k = ACIERTOS[version][sede]
+        aciertos = np.array([<span class="tok-kw">True</span>]*k + [<span class="tok-kw">False</span>]*(<span class="tok-num">10</span>-k))
+        np.random.shuffle(aciertos)
+        <span class="tok-kw">for</span> acierta <span class="tok-kw">in</span> aciertos:
+            asistio = <span class="tok-fn">bool</span>(np.random.random() &lt; <span class="tok-num">0.72</span>)
+            prediccion = (<span class="tok-kw">not</span> asistio) <span class="tok-kw">if</span> acierta <span class="tok-kw">else</span> asistio
+            prob = <span class="tok-fn">round</span>(np.random.uniform(<span class="tok-num">0.5</span>, <span class="tok-num">0.97</span>), <span class="tok-num">3</span>) <span class="tok-kw">if</span> prediccion <span class="tok-kw">else</span> <span class="tok-fn">round</span>(np.random.uniform(<span class="tok-num">0.03</span>, <span class="tok-num">0.5</span>), <span class="tok-num">3</span>)
+            filas.append({
+                <span class="tok-str">"cita_id"</span>: <span class="tok-str">f"CITA{contador[0]}"</span>, <span class="tok-str">"fecha"</span>: fecha, <span class="tok-str">"sede"</span>: sede,
+                <span class="tok-str">"especialidad"</span>: <span class="tok-fn">str</span>(np.random.choice(ESPECIALIDADES)),
+                <span class="tok-str">"edad_paciente"</span>: <span class="tok-fn">int</span>(np.random.randint(<span class="tok-num">1</span>, <span class="tok-num">90</span>)),
+                <span class="tok-str">"prob_inasistencia"</span>: prob, <span class="tok-str">"prediccion"</span>: <span class="tok-fn">bool</span>(prediccion),
+                <span class="tok-str">"modelo_version"</span>: version, <span class="tok-str">"asistio"</span>: asistio,
+            })
+            contador[<span class="tok-num">0</span>] += <span class="tok-num">1</span>
+    <span class="tok-kw">return</span> pd.DataFrame(filas)
+
+esquema = DataFrameSchema({
+    <span class="tok-str">"cita_id"</span>:           Column(<span class="tok-fn">str</span>),
+    <span class="tok-str">"fecha"</span>:             Column(<span class="tok-fn">str</span>),
+    <span class="tok-str">"sede"</span>:              Column(<span class="tok-fn">str</span>, Check.isin(SEDES)),
+    <span class="tok-str">"especialidad"</span>:      Column(<span class="tok-fn">str</span>),
+    <span class="tok-str">"edad_paciente"</span>:     Column(<span class="tok-fn">int</span>, Check.in_range(<span class="tok-num">0</span>, <span class="tok-num">110</span>)),
+    <span class="tok-str">"prob_inasistencia"</span>: Column(<span class="tok-fn">float</span>, Check.in_range(<span class="tok-num">0.0</span>, <span class="tok-num">1.0</span>), nullable=<span class="tok-kw">False</span>),
+    <span class="tok-str">"prediccion"</span>:        Column(<span class="tok-fn">bool</span>),
+    <span class="tok-str">"modelo_version"</span>:    Column(<span class="tok-fn">str</span>),
+    <span class="tok-str">"asistio"</span>:           Column(<span class="tok-fn">bool</span>),
+})
+
+engine = create_engine(<span class="tok-str">"sqlite:///healthcheck.db"</span>)
+
+<span class="tok-kw">for</span> noche <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">1</span>, <span class="tok-num">13</span>):
+    feed = simular_feed(noche)
+    feed_validado = esquema.validate(feed, lazy=<span class="tok-kw">True</span>)
+    feed_validado.to_sql(<span class="tok-str">"historial_predicciones"</span>, engine, if_exists=<span class="tok-str">"append"</span>, index=<span class="tok-kw">False</span>)
+    <span class="tok-fn">print</span>(<span class="tok-str">f"Noche {noche:2d} ({version_de(noche)}): {len(feed_validado)} citas validadas y acumuladas"</span>)
+
+<span class="tok-kw">with</span> engine.connect() <span class="tok-kw">as</span> conn:
+    total = conn.execute(text(<span class="tok-str">"SELECT COUNT(*) FROM historial_predicciones"</span>)).scalar()
+<span class="tok-fn">print</span>(<span class="tok-str">f"\nHistorial total: {total} predicciones"</span>)</code></pre>
+        </div>
+
+        <h3><span class="h3-bar"></span>De qué clase viene cada parte</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Línea</th><th>Qué hace</th><th>Viene de</th></tr></thead>
+            <tbody>
+              <tr><td><code>np.random.seed(42)</code></td><td>Reproducibilidad, todos vemos lo mismo</td><td>Clase 2</td></tr>
+              <tr><td><code>simular_feed()</code></td><td>Hace de API de HealthCheck (extracción)</td><td>Clase 1</td></tr>
+              <tr><td><code>DataFrameSchema</code></td><td>El inspector: valida antes de guardar</td><td>Clase 3</td></tr>
+              <tr><td><code>to_sql(append)</code></td><td>Persiste acumulando (la pieza nueva)</td><td>Clase 2 + hoy</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout tip">
+          <span class="ico">🗄️</span>
+          <p><strong>¿Dónde se crea la base?</strong> En <code>create_engine("sqlite:///healthcheck.db")</code>: igual que en la Clase 2, crea (o abre) el archivo <code>healthcheck.db</code>. Es SQLite porque no necesita servidor — es un archivo. La tabla <code>historial_predicciones</code> la crea sola el primer <code>to_sql</code>. Base nueva, porque HealthCheck es un cliente nuevo.</p>
+        </div>
+
+        <div class="output">
+          <div class="output-bar">▸ salida · python pipeline_citas.py</div>
+          <pre><code>Noche  1 (v1.0): 40 citas validadas y acumuladas
+Noche  2 (v1.0): 40 citas validadas y acumuladas
+Noche  3 (v1.0): 40 citas validadas y acumuladas
+Noche  4 (v1.0): 40 citas validadas y acumuladas
+Noche  5 (v1.1): 40 citas validadas y acumuladas
+Noche  6 (v1.1): 40 citas validadas y acumuladas
+Noche  7 (v1.1): 40 citas validadas y acumuladas
+Noche  8 (v1.1): 40 citas validadas y acumuladas
+Noche  9 (v2.0): 40 citas validadas y acumuladas
+Noche 10 (v2.0): 40 citas validadas y acumuladas
+Noche 11 (v2.0): 40 citas validadas y acumuladas
+Noche 12 (v2.0): 40 citas validadas y acumuladas
+
+Historial total: 480 predicciones</code></pre>
+        </div>
+
+        <div class="callout link">
+          <span class="ico">📖</span>
+          <p><strong>Cómo leer esa salida:</strong> cada línea "Noche N" es una jornada que corrió (40 citas = 4 sedes × 10). El <code>(v1.0)</code>, <code>(v1.1)</code>, <code>(v2.0)</code> indica qué versión del modelo estaba activa — cambia en la noche 5 y la 9: son los reentrenamientos. Total: <strong>12 × 40 = 480 predicciones</strong>. Con <code>replace</code> habría solo 40. El <code>append</code> es lo que crea una historia para analizar.</p>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Corrimos un solo archivo. ¿Cuántas clases de la unidad se ejecutaron dentro de él?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p><strong>Tres.</strong> Leer el feed = Clase 1. Validar con Pandera = Clase 3. Guardar con SQLAlchemy = Clase 2. Más la pieza nueva: <code>append</code>. Toda la unidad, en un archivo, para un cliente que conocimos hace media hora. Ya tenemos la materia prima. Ahora sí: a responderle a la directora.</p>
+          </div></div>
+        </div>
+
+        <div class="sec-nav">
+          <button onclick="go(1)">← El gancho</button>
+          <button onclick="go(3)">Agregaciones →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 3: AGREGACIONES ===== -->
+      <section class="section" data-sec="agregaciones">
+        <div class="sec-head"><span class="sec-num">02</span><h2>Pregunta 1 y 2: las agregaciones</h2></div>
+        <p class="sec-tagline">"¿Qué tan bien predice?" y "¿en qué sede falla?" — el poder de resumir con condiciones.</p>
+
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "Antes de confiarle nada al modelo, un número: ¿qué porcentaje de veces acierta?"</p></div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es una agregación</div>
+            <p>Toma <strong>muchas filas</strong> y devuelve <strong>un solo valor que las resume</strong>: <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MAX</code>. En la Clase 2 ya usaste <code>COUNT</code> y <code>AVG</code>: esas eran <strong>simples</strong>.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es <strong>sacar el promedio de un curso</strong>: 40 notas (muchas filas) resumidas en un número (el promedio). La agregación "colapsa" muchas cosas en una.</p>
+          </div>
+        </div>
+
+        <div class="callout tip">
+          <span class="ico">🔧</span>
+          <p><strong>¿Qué la hace "compleja"?</strong> Dos cosas: <strong>(1)</strong> agregar con una condición adentro — el promedio contando solo los que cumplen algo, con <code>CASE</code>. <strong>(2)</strong> agregar por grupos y luego filtrar esos grupos, con <code>GROUP BY</code> + <code>HAVING</code>. El temario pide "agregaciones complejas": son exactamente estas dos.</p>
+        </div>
+
+        <h3><span class="h3-bar"></span>Construcción 1 · la tasa de acierto</h3>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">¿Cuándo decimos que el modelo "acertó" en una cita?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>En dos casos: predijo "falta" y el paciente faltó, <strong>o</strong> predijo "asiste" y vino. En columnas: acierta cuando <code>prediccion</code> y <code>asistio</code> son <strong>distintas</strong> (<code>prediccion=True</code> = "va a faltar"; si <code>asistio=False</code>, faltó → acertó).</p>
+          </div></div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ El operador &lt;&gt;</div>
+            <p>En SQL, <code>&lt;&gt;</code> significa <strong>"distinto de"</strong> (como <code>!=</code> en Python). <code>prediccion &lt;&gt; asistio</code> es verdadero cuando las dos columnas tienen valores diferentes.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● Por qué "distintas" = acertó</div>
+            <p><code>prediccion=True</code> dice "predigo que NO asiste". <code>asistio=False</code> dice "NO asistió". Cuando acierta, una es <em>True</em> y otra <em>False</em> → distintas. Sale del diseño de las columnas.</p>
+          </div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es AVG(CASE...)</div>
+            <p><code>CASE WHEN cond THEN 1.0 ELSE 0.0 END</code> convierte cada fila en 1 o 0. <code>AVG(...)</code> promedia esos unos y ceros — y el promedio de unos y ceros <strong>es la proporción de unos</strong>: el % de aciertos.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es <strong>calificar un examen</strong>: cada pregunta vale 1 si está buena, 0 si mala. El <code>CASE</code> pone el 1 o el 0; el <code>AVG</code> saca la nota. El modelo presenta examen ante la directora.</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> crea el archivo de análisis y calcula la tasa de acierto global.</div>
+        <div class="filehint">🗂️ CREAR: <code>healthcheck_pipeline/analisis.py</code> · aquí van todas las consultas de hoy</div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code><span class="tok-kw">from</span> sqlalchemy <span class="tok-kw">import</span> create_engine, text
+
+engine = create_engine(<span class="tok-str">"sqlite:///healthcheck.db"</span>)
+
+<span class="tok-kw">def</span> <span class="tok-fn">consultar</span>(sql, titulo):
+    <span class="tok-fn">print</span>(<span class="tok-str">f"\n{titulo}"</span>)
+    <span class="tok-kw">with</span> engine.connect() <span class="tok-kw">as</span> conn:
+        <span class="tok-kw">for</span> fila <span class="tok-kw">in</span> conn.execute(text(sql)):
+            <span class="tok-fn">print</span>(<span class="tok-str">"  "</span>, <span class="tok-fn">tuple</span>(fila))
+
+consultar(<span class="tok-str">"""
+    SELECT ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa_acierto,
+           COUNT(*) AS total
+    FROM historial_predicciones
+"""</span>, <span class="tok-str">"Tasa de acierto global:"</span>)</code></pre>
+        </div>
+
+        <div class="output">
+          <div class="output-bar">▸ salida · python analisis.py</div>
+          <pre><code>Tasa de acierto global:
+   (0.758, 480)</code></pre>
+        </div>
+
+        <div class="callout tip"><span class="ico">💡</span><p><strong>Primera respuesta:</strong> el modelo acierta el <strong>75,8%</strong> de las veces, sobre 480 citas. Tu primera agregación compleja: un <code>AVG</code> con un <code>CASE</code> adentro.</p></div>
+
+        <div class="callout link"><span class="ico">🔗</span><p><strong>Se destapa un misterio de la Clase 2.</strong> En MongoDB guardamos <code>"accuracy": 0.87</code> — un número que <em>alguien</em> nos dio de fe. Ese número es justo esto: una tasa de acierto. Hoy dejamos de recibirlo y lo <strong>calculamos nosotros</strong>, desde las predicciones reales. Eso es monitorear el modelo.</p></div>
+
+        <h3><span class="h3-bar"></span>Construcción 2 · tasa por versión con GROUP BY</h3>
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es GROUP BY</div>
+            <p><code>GROUP BY columna</code> junta las filas que comparten un valor y calcula la agregación <strong>por cada grupo</strong>. En vez de un promedio de todo, uno por grupo.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es sacar el promedio <strong>por estudiante</strong> en vez del promedio del curso entero: un número por cada quien, no uno global.</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> la misma tasa, pero una por versión del modelo.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT modelo_version,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa_acierto,
+           COUNT(*) AS predicciones
+    FROM historial_predicciones
+    GROUP BY modelo_version
+    ORDER BY modelo_version
+"""</span>, <span class="tok-str">"Tasa de acierto por versión:"</span>)</code></pre>
+        </div>
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Tasa de acierto por versión:
+   ('v1.0', 0.7, 160)
+   ('v1.1', 0.775, 160)
+   ('v2.0', 0.8, 160)</code></pre>
+        </div>
+        <div class="callout tip"><span class="ico">📈</span><p><strong>El modelo mejora con cada versión:</strong> 70% → 77,5% → 80%. La directora respira. El equipo de ML parece estar haciéndolo bien… <strong>guarda esa impresión, porque más adelante se va a caer.</strong></p></div>
+
+        <h3><span class="h3-bar"></span>Construcción 3 · filtrar grupos con HAVING</h3>
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "¿En qué sedes puedo confiar en el modelo y en cuáles no?"</p></div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Quiero solo las sedes con tasa de acierto de al menos 75%. ¿Uso <code>WHERE</code>?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p><strong>No se puede con <code>WHERE</code>.</strong> El <code>WHERE</code> filtra filas <strong>antes</strong> de agrupar, cuando la tasa todavía no existe (nace del <code>GROUP BY</code>). Para filtrar por un resultado ya agrupado existe <code>HAVING</code>: filtra <strong>grupos</strong>, después de calcularlos.</p>
+          </div></div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es HAVING</div>
+            <p><code>HAVING</code> filtra <strong>después</strong> de agrupar, usando el valor agregado. Es al <code>GROUP BY</code> lo que el <code>WHERE</code> es a las filas: uno filtra filas crudas, otro grupos ya resumidos.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p><code>WHERE</code> = "solo cuento exámenes de matemáticas" (antes). <code>HAVING</code> = "solo estudiantes cuyo promedio pasó de 4.0" (después de promediar).</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> la tasa por sede, mostrando solo las confiables (≥ 75%).</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT sede,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa
+    FROM historial_predicciones
+    GROUP BY sede
+    HAVING AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END) &gt;= 0.75
+    ORDER BY tasa DESC
+"""</span>, <span class="tok-str">"Sedes confiables (tasa >= 0.75):"</span>)</code></pre>
+        </div>
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Sedes confiables (tasa >= 0.75):
+   ('Suba', 0.833)
+   ('Chapinero', 0.8)
+   ('Engativá', 0.767)</code></pre>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Son 4 sedes y aparecen 3. ¿Dónde está Kennedy? ¿Falló la consulta?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>No es error: Kennedy quedó por debajo de 0.75 y el <code>HAVING</code> la sacó. <strong>Pero atención:</strong> si le muestro esta tabla a la directora sin aclarar, no vería que su sede más débil ni siquiera aparece. Es la trampa de siempre: <strong>un resultado que se ve completo escondiendo lo grave.</strong> El filtro es útil y peligroso a la vez.</p>
+          </div></div>
+        </div>
+
+        <div class="callout warn"><span class="ico">📌</span><p><strong>Anota a Kennedy.</strong> Es la sede floja. Muy pronto vamos a descubrir que su problema es peor de lo que este número muestra.</p></div>
+
+        <div class="sec-nav">
+          <button onclick="go(2)">← El historial</button>
+          <button onclick="go(4)">El muro: comparar filas →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 4: EL MURO ===== -->
+      <section class="section" data-sec="muro">
+        <div class="sec-head"><span class="sec-num">03</span><h2>El problema que ninguna agregación resuelve</h2></div>
+        <p class="sec-tagline">Aquí el SQL básico choca con un muro — y nace la necesidad de algo nuevo.</p>
+
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "Me dicen que v2.0 es mejor que v1.1. Yo pago los reentrenamientos, quiero verlo sede por sede: ¿en cuáles mejoró y en cuáles no?"</p></div>
+
+        <div class="code-intro"><b>Qué hace:</b> calcula la tasa por sede <em>y</em> por versión, para tener todo sobre la mesa.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT sede, modelo_version,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa
+    FROM historial_predicciones
+    GROUP BY sede, modelo_version
+    ORDER BY sede, modelo_version
+"""</span>, <span class="tok-str">"Tasa por sede y versión:"</span>)</code></pre>
+        </div>
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Tasa por sede y versión:
+   ('Chapinero', 'v1.0', 0.7)
+   ('Chapinero', 'v1.1', 0.8)
+   ('Chapinero', 'v2.0', 0.9)
+   ('Engativá', 'v1.0', 0.7)
+   ('Engativá', 'v1.1', 0.8)
+   ('Engativá', 'v2.0', 0.8)
+   ('Kennedy', 'v1.0', 0.6)
+   ('Kennedy', 'v1.1', 0.7)
+   ('Kennedy', 'v2.0', 0.6)
+   ('Suba', 'v1.0', 0.8)
+   ('Suba', 'v1.1', 0.8)
+   ('Suba', 'v2.0', 0.9)</code></pre>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar · el muro</div>
+          <p class="reflect-q">Mira Kennedy: v1.1 = 0.7, v2.0 = 0.6. La respuesta está ahí. Pero, ¿cómo hago que SQL calcule esa resta (0.6 − 0.7) solo?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>Ahí está el muro. SQL procesa <strong>una fila a la vez, aislada</strong>. Cuando está en la fila de v2.0, no puede mirar la de arriba (v1.1). Yo veo las dos con el ojo, pero SQL no sabe qué es "la fila anterior". <strong>Necesito una herramienta que le enseñe a SQL a mirar a la fila vecina.</strong> Esa herramienta son las window functions.</p>
+          </div></div>
+        </div>
+
+        <div class="callout tip"><span class="ico">🧭</span><p><strong>El salto conceptual:</strong> todo lo del bloque anterior miraba una columna hacia abajo y la resumía. Esta pregunta necesita mirar <strong>una fila contra otra fila</strong>. Pasamos de <em>resumir</em> a <em>comparar entre filas</em> — y ninguna agregación hace eso.</p></div>
+
+        <div class="callout warn"><span class="ico">⚠️</span><p><strong>Nota:</strong> aquí NO usamos JOIN. Podríamos cruzar la tabla consigo misma, pero es un camino enredado y no lo hemos visto. Las window functions resuelven esto de forma directa y limpia.</p></div>
+
+        <div class="sec-nav">
+          <button onclick="go(3)">← Agregaciones</button>
+          <button onclick="go(5)">Window Functions →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 5: WINDOW FUNCTIONS ===== -->
+      <section class="section" data-sec="windows">
+        <div class="sec-head"><span class="sec-num">04</span><h2>Window Functions: SQL que mira a sus vecinas</h2></div>
+        <p class="sec-tagline">El corazón de la clase. Aquí aparece la joya que ningún promedio mostraba.</p>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es una window function</div>
+            <p>Calcula un valor para cada fila mirando un <strong>grupo de filas relacionadas</strong> (su "ventana"), <strong>sin colapsarlas</strong>. Se escribe con <code>OVER (...)</code>: <code>PARTITION BY</code> divide en grupos, <code>ORDER BY</code> ordena dentro de cada uno.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es la <strong>tabla de posiciones del fútbol con la flechita</strong> ⬆️⬇️ de "subió o bajó vs la fecha pasada". Cada equipo sigue siendo su fila, pero con su contexto al lado.</p>
+          </div>
+        </div>
+
+        <div class="callout tip"><span class="ico">🔑</span><p><strong>La diferencia clave con GROUP BY:</strong> <code>GROUP BY</code> <strong>colapsa</strong> (4 filas → 1 promedio, pierdes las 4). La window function <strong>conserva</strong> todas las filas y a cada una le suma una columna de contexto. Por eso puede responder "¿esta fila mejoró respecto a la anterior?".</p></div>
+
+        <h3><span class="h3-bar"></span>LAG · traer la fila anterior</h3>
+        <div class="def-card tech" style="margin:14px 0">
+          <div class="def-tag">▲ Definición técnica</div>
+          <p><code>LAG(columna) OVER (PARTITION BY ... ORDER BY ...)</code> trae el valor de esa columna de la <strong>fila anterior</strong>, según el orden que definas. Literalmente: "mira a la fila de arriba y tráeme su valor".</p>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> para cada sede y versión, trae la tasa de la versión anterior de esa misma sede y calcula el cambio. Lo que SQL básico no podía.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT sede, modelo_version,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END)
+                 - LAG(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END))
+                   OVER (PARTITION BY sede ORDER BY modelo_version), 3) AS cambio
+    FROM historial_predicciones
+    GROUP BY sede, modelo_version
+    ORDER BY sede, modelo_version
+"""</span>, <span class="tok-str">"Cambio de tasa: cada versión contra la anterior:"</span>)</code></pre>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Cláusula</th><th>Qué hace</th></tr></thead>
+            <tbody>
+              <tr><td><code>PARTITION BY sede</code></td><td>"Anterior" se busca dentro de cada sede; no mezcla Kennedy con Suba</td></tr>
+              <tr><td><code>ORDER BY modelo_version</code></td><td>Define qué es "anterior": la versión previa en orden</td></tr>
+              <tr><td><code>tasa - LAG(tasa)</code></td><td>La resta: positivo = mejoró, negativo = empeoró</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Cambio de tasa: cada versión contra la anterior:
+   ('Chapinero', 'v1.0', 0.7, None)
+   ('Chapinero', 'v1.1', 0.8, 0.1)
+   ('Chapinero', 'v2.0', 0.9, 0.1)
+   ('Engativá', 'v1.0', 0.7, None)
+   ('Engativá', 'v1.1', 0.8, 0.1)
+   ('Engativá', 'v2.0', 0.8, 0.0)
+   ('Kennedy', 'v1.0', 0.6, None)
+   ('Kennedy', 'v1.1', 0.7, 0.1)
+   ('Kennedy', 'v2.0', 0.6, -0.1)
+   ('Suba', 'v1.0', 0.8, None)
+   ('Suba', 'v1.1', 0.8, 0.0)
+   ('Suba', 'v2.0', 0.9, 0.1)</code></pre>
+        </div>
+
+        <div class="callout tip"><span class="ico">❔</span><p><strong>¿Por qué la primera versión de cada sede tiene <code>None</code>?</strong> Porque v1.0 no tiene versión anterior con qué compararse — es la primera. <code>LAG</code> no encuentra fila de arriba y devuelve vacío. Correcto: no hay cambio para el punto de partida.</p></div>
+
+        <div class="kennedy">
+          <div class="k-tag">◆ La joya de la clase · la regresión escondida</div>
+          <p>En el bloque anterior vimos que v2.0 es la mejor versión (80% global). Pero recorre la columna <code>cambio</code>…</p>
+          <p><span class="k-data">Kennedy · v2.0 · cambio −0.1</span></p>
+          <p>La versión "mejor de la historia" <strong>empeoró</strong> en Kennedy: cayó de 0.7 a 0.6, mientras las demás subían. El promedio global (80%) <strong>tapó esta regresión por completo</strong> — las sedes buenas la escondieron. La directora estaba a punto de desplegar v2.0 en todas las sedes sin saber que en la más débil el modelo retrocedió.</p>
+        </div>
+
+        <div class="callout link"><span class="ico">🧠</span><p><strong>Por qué este momento amarra toda la unidad:</strong> el <code>groupby</code> de la Clase 3 escondió una columna. El <code>HAVING</code> escondió a Kennedy. Y ahora el promedio global escondió la regresión de v2.0. <strong>Tres veces el mismo peligro: el agregado que se ve bien y esconde lo grave.</strong> Las window functions bajan del promedio al detalle sin perder contexto. Por eso la industria las usa para monitorear modelos.</p></div>
+
+        <div class="callout tip"><span class="ico">✅</span><p><strong>La decisión de negocio:</strong> la directora NO despliega v2.0 en Kennedy — mantiene v1.1 allá mientras el equipo de ML investiga. Una consulta SQL acaba de evitar que la peor sede empeorara. Ese es el título de la clase cumplido: <em>SQL avanzado para el análisis de negocio</em>.</p></div>
+
+        <h3><span class="h3-bar"></span>ROW_NUMBER · top por grupo</h3>
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "Muéstrenme las 3 citas más riesgosas de CADA sede en la última jornada, para llamar a esos pacientes."</p></div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Para las "3 de mayor riesgo", ¿sirve <code>ORDER BY prob_inasistencia DESC LIMIT 3</code>?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>No, porque ese <code>LIMIT 3</code> da las 3 más altas <strong>de toda la tabla junta</strong> — podrían ser las 3 de Kennedy y ninguna de Suba. Necesito un top 3 <strong>por cada sede</strong>, reiniciando el conteo en cada una. Eso es <code>ROW_NUMBER</code> con <code>PARTITION BY</code>.</p>
+          </div></div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es ROW_NUMBER</div>
+            <p><code>ROW_NUMBER() OVER (PARTITION BY grupo ORDER BY col)</code> numera las filas <strong>dentro de cada grupo</strong>, desde 1, siguiendo el orden. Reinicia el conteo en cada grupo.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es dar <strong>medallas por categoría</strong>: oro-plata-bronce de natación, y otra vez de atletismo. El conteo se reinicia en cada deporte.</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> numera las citas de la última noche por riesgo dentro de cada sede, y se queda con las 3 primeras.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT sede, cita_id, prob_inasistencia FROM (
+        SELECT sede, cita_id, prob_inasistencia,
+               ROW_NUMBER() OVER (PARTITION BY sede ORDER BY prob_inasistencia DESC) AS puesto
+        FROM historial_predicciones
+        WHERE fecha = '2026-06-12'
+    ) WHERE puesto &lt;= 3
+    ORDER BY sede, prob_inasistencia DESC
+"""</span>, <span class="tok-str">"Top 3 de riesgo por sede (última jornada):"</span>)</code></pre>
+        </div>
+
+        <div class="callout tip"><span class="ico">❔</span><p><strong>¿Por qué una consulta DENTRO de otra?</strong> No puedo filtrar por <code>puesto &lt;= 3</code> en la misma consulta donde calculo <code>puesto</code> — SQL aún no lo terminó. La de adentro calcula el puesto; la de afuera filtra 1, 2 y 3. Como numerar la fila del banco y después llamar solo a los tres primeros.</p></div>
+
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Top 3 de riesgo por sede (última jornada):
+   ('Chapinero', 'CITA1444', 0.922)
+   ('Chapinero', 'CITA1448', 0.703)
+   ('Chapinero', 'CITA1440', 0.652)
+   ('Engativá', 'CITA1475', 0.943)
+   ('Engativá', 'CITA1474', 0.666)
+   ('Engativá', 'CITA1473', 0.506)
+   ('Kennedy', 'CITA1456', 0.899)
+   ('Kennedy', 'CITA1451', 0.827)
+   ('Kennedy', 'CITA1455', 0.789)
+   ('Suba', 'CITA1467', 0.648)
+   ('Suba', 'CITA1468', 0.62)
+   ('Suba', 'CITA1464', 0.436)</code></pre>
+        </div>
+        <div class="callout tip"><span class="ico">📞</span><p><strong>Lectura de negocio:</strong> las 3 de Kennedy están todas por encima de 0.78 — el podio más riesgoso. Coherente: es la sede problemática. En producción esta consulta correría cada mañana sobre las citas del día siguiente y le daría a recepción su lista de llamadas.</p></div>
+
+        <h3><span class="h3-bar"></span>RANK · el podio</h3>
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "¿En qué especialidad acierta menos el modelo? Un podio, del mejor al peor."</p></div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es RANK</div>
+            <p><code>RANK() OVER (ORDER BY ...)</code> asigna un puesto según el orden. Se diferencia de <code>ROW_NUMBER</code> en los empates: si dos filas empatan, <code>RANK</code> les da <strong>el mismo puesto</strong>.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es el <strong>puesto en una carrera</strong>. Si dos llegan empatados primeros, ambos son "1°" y el siguiente es "3°". <code>ROW_NUMBER</code> los desempataría a la fuerza.</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> la tasa de acierto por especialidad, con su puesto en el ranking.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code>consultar(<span class="tok-str">"""
+    SELECT especialidad,
+           ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa,
+           COUNT(*) AS citas,
+           RANK() OVER (ORDER BY AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END) DESC) AS puesto
+    FROM historial_predicciones
+    GROUP BY especialidad
+    ORDER BY puesto
+"""</span>, <span class="tok-str">"Podio del modelo por especialidad:"</span>)</code></pre>
+        </div>
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>Podio del modelo por especialidad:
+   ('Dermatología', 0.789, 123, 1)
+   ('Medicina General', 0.769, 117, 2)
+   ('Pediatría', 0.744, 117, 3)
+   ('Odontología', 0.732, 123, 4)</code></pre>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Odontología quedó última con 73,2%. ¿El modelo es "malo" ahí?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>Un número solo no dice nada: 73,2% es malo <strong>¿comparado con qué?</strong> La brecha con la primera (Dermatología, 78,9%) es de apenas 5,7 puntos — no es un abismo. <strong>El análisis no termina en el número: termina en el contexto.</strong> Rankear es darle contexto a cada número, ver dónde cae respecto a los demás.</p>
+          </div></div>
+        </div>
+
+        <div class="sec-nav">
+          <button onclick="go(4)">← El muro</button>
+          <button onclick="go(6)">Vistas →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 6: VISTAS ===== -->
+      <section class="section" data-sec="vistas">
+        <div class="sec-head"><span class="sec-num">05</span><h2>Vistas: guardar la pregunta</h2></div>
+        <p class="sec-tagline">La quinta pregunta de la directora — y donde se ve completa la integración ETL.</p>
+
+        <div class="callout link"><span class="ico">🩺</span><p><strong>La directora:</strong> "Quiero ese reporte de rendimiento siempre a la mano, sin escribir ese SQL enredado ni pedírselo a nadie."</p></div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">¿Qué problema tiene copiarle a la directora el query gigante en un documento para que lo pegue cada semana?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>Tres problemas: al copiarlo se puede corromper (las comillas curvas que rompían queries en la Clase 2), si mañana mejoramos el query hay que perseguir todas las copias, y la directora no tiene por qué entender <code>CASE WHEN</code>. La solución: <strong>guardar la pregunta dentro de la base</strong>, con un nombre simple. Eso es una <strong>vista</strong>.</p>
+          </div></div>
+        </div>
+
+        <div class="def-grid">
+          <div class="def-card tech">
+            <div class="def-tag">▲ Qué es una vista</div>
+            <p>Una <strong>vista</strong> (<code>VIEW</code>) es una consulta guardada con nombre que se comporta como una tabla. <strong>No guarda datos: guarda la pregunta.</strong> Cada consulta se ejecuta fresca sobre los datos actuales.</p>
+          </div>
+          <div class="def-card life">
+            <div class="def-tag">● En la vida real</div>
+            <p>Es un <strong>contacto guardado en el celular</strong>. No marcas los diez dígitos cada vez: guardaste "Directora" una vez y llamas por el nombre.</p>
+          </div>
+        </div>
+
+        <div class="code-intro"><b>Qué hace:</b> guarda el reporte como la vista <code>reporte_rendimiento</code> y la consulta como si fuera una tabla.</div>
+        <div class="filehint">🗂️ Agregar al final de <code>analisis.py</code></div>
+        <div class="code-block">
+          <div class="code-bar"><div class="code-dots"><span></span><span></span><span></span></div><span class="code-lang">python · analisis.py</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button></div>
+          <pre><code><span class="tok-kw">with</span> engine.connect() <span class="tok-kw">as</span> conn:
+    conn.execute(text(<span class="tok-str">"DROP VIEW IF EXISTS reporte_rendimiento"</span>))
+    conn.execute(text(<span class="tok-str">"""
+        CREATE VIEW reporte_rendimiento AS
+        SELECT modelo_version, sede,
+               ROUND(AVG(CASE WHEN prediccion &lt;&gt; asistio THEN 1.0 ELSE 0.0 END), 3) AS tasa_acierto,
+               COUNT(*) AS predicciones
+        FROM historial_predicciones
+        GROUP BY modelo_version, sede
+    """</span>))
+    conn.commit()
+
+consultar(<span class="tok-str">"""
+    SELECT * FROM reporte_rendimiento
+    WHERE modelo_version = 'v2.0'
+    ORDER BY tasa_acierto DESC
+"""</span>, <span class="tok-str">"La directora consulta su reporte (v2.0):"</span>)</code></pre>
+        </div>
+        <div class="output">
+          <div class="output-bar">▸ salida</div>
+          <pre><code>La directora consulta su reporte (v2.0):
+   ('v2.0', 'Chapinero', 0.9, 40)
+   ('v2.0', 'Suba', 0.9, 40)
+   ('v2.0', 'Engativá', 0.8, 40)
+   ('v2.0', 'Kennedy', 0.6, 40)</code></pre>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar · aquí se cierra la integración ETL</div>
+          <p class="reflect-q">Mañana el pipeline corre la noche 13 y hace <code>append</code> de 40 citas nuevas. ¿Hay que actualizar la vista a mano?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p><strong>Nada que tocar.</strong> La vista guarda la pregunta, no la respuesta: cada consulta se ejecuta fresca sobre los datos del momento. El pipeline <strong>acumula</strong> (<code>append</code>), la vista <strong>siempre refleja lo último</strong>. Pipeline + vista = un reporte que se mantiene solo.</p>
+          </div></div>
+        </div>
+
+        <div class="callout link"><span class="ico">🔗</span><p><strong>Aquí se ve, completa, la "integración del flujo ETL con la base de datos".</strong> El flujo ETL (extraer → validar → persistir con <code>append</code>) alimenta la base cada noche. La vista lee esa base y entrega el reporte, siempre al día. Las dos piezas del temario — integración ETL + reportes de rendimiento — trabajando juntas: una sola tubería que empieza en la API de HealthCheck y termina en la pantalla de la directora.</p></div>
+
+        <div class="sec-nav">
+          <button onclick="go(5)">← Window Functions</button>
+          <button onclick="go(7)">El cierre →</button>
+        </div>
+      </section>
+
+      <!-- ===== SECCIÓN 7: CIERRE ===== -->
+      <section class="section" data-sec="cierre">
+        <div class="sec-head"><span class="sec-num">06</span><h2>El recorrido completo</h2></div>
+        <p class="sec-tagline">Cinco preguntas, cinco herramientas, y un oficio que no depende del negocio.</p>
+
+        <h3><span class="h3-bar"></span>La foto de hoy</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>La directora preguntó</th><th>Herramienta</th><th>Categoría</th></tr></thead>
+            <tbody>
+              <tr><td>¿Qué tan bien predice?</td><td><code>AVG(CASE...)</code></td><td>Agregación compleja</td></tr>
+              <tr><td>¿En qué sede falla?</td><td><code>GROUP BY</code> + <code>HAVING</code></td><td>Agregación compleja</td></tr>
+              <tr><td>¿Mejoró vs la anterior?</td><td><code>LAG</code></td><td>Window function</td></tr>
+              <tr><td>Top 3 por sede</td><td><code>ROW_NUMBER</code></td><td>Window function</td></tr>
+              <tr><td>Podio por especialidad</td><td><code>RANK</code></td><td>Window function</td></tr>
+              <tr><td>Reporte siempre a la mano</td><td><code>CREATE VIEW</code></td><td>Vista</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar</div>
+          <p class="reflect-q">Si tuvieras que explicarle a alguien por qué las window functions cambiaron el juego hoy, ¿qué dirías?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>"Le enseñan a SQL a mirar una fila en el contexto de sus vecinas — y así revelan lo que el promedio esconde, como la regresión de Kennedy que ningún número global mostraba." Pasamos de <strong>resumir</strong> (¿cuánto hay?) a <strong>comparar</strong> (¿mejoró? ¿respecto a qué?). Ahí nace el análisis de negocio de verdad.</p>
+          </div></div>
+        </div>
+
+        <div class="reflect">
+          <div class="reflect-tag">◆ Para reflexionar · el arco de la unidad</div>
+          <p class="reflect-q">¿Qué aprendiste en estas cuatro clases — Rappi, HealthCheck… o qué?</p>
+          <button class="reveal-btn" onclick="toggleReveal(this)"><span class="arrow">▶</span> Ver explicación</button>
+          <div class="reveal-body"><div class="reveal-inner">
+            <p>Un <strong>oficio que no depende del negocio</strong>: tomar datos que llegan sin garantías y convertirlos en decisiones confiables — extrayendo, validando, guardando con historia, y analizando con desconfianza sana de los promedios. Hoy lo probaste cambiando de domicilios (Rappi) a clínicas (HealthCheck) y todo sirvió. La próxima vez será un banco o una aerolínea. El ciclo es el mismo. <strong>Eso es ser ingeniero de datos.</strong></p>
+          </div></div>
+        </div>
+
+        <div class="callout link"><span class="ico">🌱</span><p><strong>La semilla de lo que viene:</strong> hoy monitoreamos un modelo con SQL a mano. Más adelante verás herramientas que industrializan esto (registro de modelos, tracking de experimentos con MLflow). Cuando llegues allá, vas a reconocer todo: es el historial de entrenamiento de hoy, con traje corporativo.</p></div>
+
+        <h3><span class="h3-bar"></span>Checklist · lo que deberías poder hacer</h3>
+        <div class="tbl-wrap">
+          <table>
+            <tbody>
+              <tr><td>☐ Distingo agregación simple (<code>COUNT</code>, <code>AVG</code>) de compleja (<code>AVG(CASE)</code>, <code>GROUP BY</code>+<code>HAVING</code>)</td></tr>
+              <tr><td>☐ Entiendo <code>&lt;&gt;</code> y por qué <code>prediccion &lt;&gt; asistio</code> marca los aciertos</td></tr>
+              <tr><td>☐ Sé cuándo usar <code>WHERE</code> (filas) y cuándo <code>HAVING</code> (grupos)</td></tr>
+              <tr><td>☐ Sé la diferencia entre window function y <code>GROUP BY</code> (conservar vs colapsar)</td></tr>
+              <tr><td>☐ Usé <code>LAG</code> y encontré la regresión de Kennedy que el promedio escondía</td></tr>
+              <tr><td>☐ Usé <code>ROW_NUMBER</code> (top por grupo) y <code>RANK</code> (podio)</td></tr>
+              <tr><td>☐ Creé una vista y entiendo por qué se actualiza sola con cada <code>append</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="foot">
+          © 2026 Ana Alvarado · Educadora Tech &amp; Desarrolladora Full Stack · Todos los derechos reservados<br>
+          <a href="https://linkedin.com/in/ana-alvarado-instructora-full-stack" target="_blank" rel="noopener">linkedin.com/in/ana-alvarado-instructora-full-stack</a>
+        </div>
+
+        <div class="sec-nav">
+          <button onclick="go(6)">← Vistas</button>
+          <button onclick="go(0)">↑ Volver al inicio</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="present-hint">Presiona <kbd>P</kbd> para <b>modo presentación</b> · flechas para navegar</div>
+<div class="watermark">© 2026 Ana Alvarado</div>
+
+<script>
+/* ============================================================
+   © 2026 Ana Alvarado — Material de autoría exclusiva.
+   ============================================================ */
+
+const SECCIONES = [
+  {id:'intro',      ico:'◆', txt:'Introducción'},
+  {id:'gancho',     ico:'🎯', txt:'El gancho · 5 preguntas'},
+  {id:'historial',  ico:'🗄️', txt:'La materia prima'},
+  {id:'agregaciones',ico:'∑', txt:'Agregaciones'},
+  {id:'muro',       ico:'🧱', txt:'El muro'},
+  {id:'windows',    ico:'🪟', txt:'Window Functions'},
+  {id:'vistas',     ico:'👁️', txt:'Vistas'},
+  {id:'cierre',     ico:'🏁', txt:'El cierre'},
+];
+
+let actual = 0;
+const secciones = Array.from(document.querySelectorAll('.section'));
+const nav = document.getElementById('nav');
+const progressBar = document.getElementById('progressBar');
+const vistas = new Set([0]);
+
+// construir nav
+SECCIONES.forEach((s, i)=>{
+  const el = document.createElement('div');
+  el.className = 'nav-item' + (i===0?' active':'');
+  el.innerHTML = `<span class="nav-ico">${s.ico}</span><span class="nav-txt">${s.txt}</span>`;
+  el.onclick = ()=>go(i);
+  nav.appendChild(el);
+});
+const navItems = Array.from(nav.querySelectorAll('.nav-item'));
+
+function go(i){
+  if(i<0 || i>=secciones.length) return;
+  secciones[actual].classList.remove('visible');
+  navItems[actual].classList.remove('active');
+  actual = i;
+  secciones[actual].classList.add('visible');
+  navItems[actual].classList.add('active');
+  vistas.add(i);
+  updateProgress();
+  document.querySelector('.main').scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function updateProgress(){
+  progressBar.style.width = (vistas.size/secciones.length*100) + '%';
+}
+
+function toggleReveal(btn){
+  btn.classList.toggle('open');
+  const body = btn.nextElementSibling;
+  if(body.style.maxHeight && body.style.maxHeight!=='0px'){
+    body.style.maxHeight = '0px';
+  } else {
+    body.style.maxHeight = body.scrollHeight + 40 + 'px';
+  }
+}
+
+async function copyCode(btn){
+  const code = btn.closest('.code-block').querySelector('code');
+  const txt = code.innerText;
+  try{
+    await navigator.clipboard.writeText(txt);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('done');
+    setTimeout(()=>{btn.textContent=orig;btn.classList.remove('done')},1600);
+  }catch(e){
+    btn.textContent = 'Error';
+    setTimeout(()=>{btn.textContent='Copiar'},1600);
+  }
+}
+
+// modo presentación
+function togglePresent(){
+  document.body.classList.toggle('presenting');
+}
+
+// teclado
+document.addEventListener('keydown', (e)=>{
+  const tag = (e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='textarea') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); go(actual+1); }
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(actual-1); }
+  else if(e.key==='p'||e.key==='P'){ togglePresent(); }
+  else if(e.key==='Escape'){ document.body.classList.remove('presenting'); }
+  else if(e.key==='Home'){ go(0); }
+  else if(e.key==='End'){ go(secciones.length-1); }
+});
+
+// menu movil
+document.getElementById('menuToggle').onclick = ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+};
+
+// proteccion de contenido (disuasion)
+document.addEventListener('contextmenu', (e)=>{
+  if(!e.target.closest('.code-block') && !e.target.closest('.output')){
+    e.preventDefault();
+  }
+});
+
+updateProgress();
+
+// mensajes de consola — autoria
+console.log('%c© 2026 Ana Alvarado', 'color:#8B5CF6;font-weight:bold;font-size:16px');
+console.log('%cEducadora Tech & Desarrolladora Full Stack — Todos los derechos reservados', 'color:#A78BFA');
+console.log('%cEste material es de autoría exclusiva. Prohibida su reproducción o redistribución sin autorización.', 'color:#7A6E99');
+</script>
+</body>
+</html>

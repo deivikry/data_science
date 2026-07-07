@@ -1,0 +1,27 @@
+lo que uno hace con un end point es hacer una solicitud.
+y es una de las caracteristicas que tiene el usar una API y es para consumirla y obtener 
+informacion.
+
+ETL
+
+vamos a extraer la informacion pasarla a un estado donde podemos analizarla
+un estado para ver los datos de otra manera
+
+podemosextraer datos de muchos y diferentes espacios (tipo de archivos)
+
+cuando se intenta traer muchos datos digamos 20gb cuando mi maquina tiene 8 gb de ram
+entonces se usa algo llamado chunks que es para leer por lotes. 
+
+y cuando es aun mas grande el archivo existe la necesidad de usar herramientas como pyspark
+
+
+
+analizando un archivo vemos errores de registro de informacion o sin normalizar
+
+assert revisa una condicion: si es verdadera sigue si es falsa DETIENE
+
+E: extraer correctamente los datos de lugares diferentes y de cuerpo diferente. Aprendimos metodo para extraer datos por lotes en caso de que la catidad de dato sea muy grande
+
+T: eliminamos vacios y normalizamos datos e hicimos uniones para manter datos limpios y confiables  para un analisis. 
+
+L: proximamente
